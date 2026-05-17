@@ -1,4 +1,4 @@
-# Canvas LMS — API Examples
+# Canvas LMS :: API Examples
 
 A growing collection of Python examples for the [Canvas LMS REST API](https://developerdocs.instructure.com/services/canvas), focused on real-world institution-wide data extraction with proper pagination, rate-limit handling, and CSV/JSON output.
 
@@ -25,13 +25,41 @@ A growing collection of Python examples for the [Canvas LMS REST API](https://de
 | [`src/accounts/`](src/accounts/README.md) — fetch_developer_keys.py          | Snapshot of every developer key / OAuth app on the account. Catches stolen-token persistence mechanisms.                              |
 | [`src/users/`](src/users/README.md) — fetch_logins.py                        | Every login (auth method) for every user. Catches backdoor manual-password logins added to legitimate accounts.                       |
 
-### Shared helpers
-
-All scripts use [`src/common/`](src/common/) for HTTP retry, pagination, config loading, atomic file writes, and the global rate-limit cooldown gate. Adding a new example means writing only the endpoint-specific bits — boilerplate stays in one place.
-
-> ℹ️ The two earliest examples (`fetch_conversations.py` and `fetch_discussions.py`) still carry their own copy of the helpers — they were written before `src/common/` existed and haven't been migrated yet. They work fine; migrating them is opportunistic cleanup.
-
 Each example has its **own README** in its subfolder explaining what the script does, when to use it (and when *not* to), and any specific caveats. Start there before running anything.
+
+---
+
+## Code organisation
+
+This repo deliberately follows a **"rule of three before extraction"** philosophy. The first two examples (`conversations/`, `courses/`) keep their HTTP retry / pagination / config / atomic-write helpers **inline**, while the next five examples (`audit/`, `accounts/`, `users/`) import them from [`src/common/`](src/common/). Here's why.
+
+### Why not extract from day one?
+
+Premature abstraction is a real cost in a learning repo:
+
+- A reader opening `fetch_conversations.py` can understand the **entire script** without having to jump into a helpers module. Every function it calls is defined in the same file. The pedagogical value is highest when the code is self-contained.
+- We didn't know what the "right" shape of the helpers was until we had multiple examples to inform it. The third script's needs (audit-log endpoint with wrapped responses) shaped `paginate()` and `request_with_retry()` differently than the first script alone would have.
+- The first two scripts were also somewhat intersting; masquerade fan-out, nested per-course entry fetches — so extracting shared code from a sample of two would have produced helpers that didn't quite fit script #3 either.
+
+### Why extract after that?
+
+By the third script, the duplication became loud enough to be actively misleading: a reader might think the three near-identical `RateLimitGate` classes were *deliberately different*, when really they were copy-pasted. Extracting to `src/common/` once we had three scripts gave the helpers a real, multi-use shape — and made subsequent examples (#4 and #5) trivially short.
+
+### What this means in practice
+
+| If you're reading…                                      | Look here for the HTTP / retry / output helpers            |
+| ------------------------------------------------------- | ---------------------------------------------------------- |
+| `src/conversations/fetch_conversations.py`              | **Inline** — see the section above `# Canvas API wrappers` |
+| `src/courses/fetch_discussions.py`                      | **Inline** — see the section above `# Canvas API wrappers` |
+| `src/audit/*.py`, `src/accounts/*.py`, `src/users/*.py` | **`from common.* import …`** at the top of the file        |
+
+The two inline-helper scripts are **not** broken or deprecated — they're just from an earlier point in the repo's history. Migrating them to use `src/common/` would tighten the codebase, but doing it risks regressions for no functional gain, so it's filed under "opportunistic cleanup."
+
+### Should new examples use `src/common/`?
+
+**Yes.** If you're adding example #8, import from `src/common/` — the helpers are the right shape now and the pattern is established across the recent scripts. See [`src/users/fetch_logins.py`](src/users/fetch_logins.py) for the cleanest reference template.
+
+> 💡 **Rule of thumb for your own projects:** wait until you have three concrete uses before extracting shared code. Two uses give you a guess at the right shape; three uses give you confidence. Refactoring once at the right moment is cheaper than refactoring twice at the wrong moments.
 
 ---
 
@@ -111,6 +139,7 @@ These are the same patterns you should adopt in your own Canvas tooling. The ful
 .
 ├── src/
 │   ├── common/                      # shared HTTP / retry / config / output helpers
+│   │   ├── __init__.py
 │   │   ├── config.py
 │   │   ├── http.py
 │   │   └── output.py
