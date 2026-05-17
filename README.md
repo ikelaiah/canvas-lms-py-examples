@@ -8,12 +8,28 @@ A growing collection of Python examples for the [Canvas LMS REST API](https://de
 
 ## Examples in this repo
 
+### Content / messaging exports
+
 | Example                                                                      | What it does                                                                                                                                   |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`src/conversations/`](src/conversations/README.md) — fetch_conversations.py | Retrieves all **Inbox** conversations (the envelope-icon messages) across an institution. **NOT** the per-course Chat tool. JSON + CSV output. |
 | [`src/courses/`](src/courses/README.md) — fetch_discussions.py               | Retrieves all **discussion topics** (and optionally top-level entries) from every course in the institution. No masquerade required.           |
 
-> The two examples currently duplicate their HTTP / pagination / retry / config helpers. When example #3 lands, the shared code will be extracted into a `src/common/` package so each example can stay small and focused.
+### Cyber-security / breach-forensics exports
+
+| Example                                                                      | What it does                                                                                                                          |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [`src/audit/`](src/audit/README.md) — fetch_authentication_log.py            | Forensic timeline of every login (and login attempt) in a date range. **The primary breach-investigation endpoint.**                  |
+| [`src/audit/`](src/audit/README.md) — fetch_grade_changes.py                 | Every grade-change event across every course in a date range — tamper detection.                                                      |
+| [`src/accounts/`](src/accounts/README.md) — fetch_admins.py                  | Snapshot of every admin assignment on the account. Diff daily to catch rogue admins.                                                  |
+| [`src/accounts/`](src/accounts/README.md) — fetch_developer_keys.py          | Snapshot of every developer key / OAuth app on the account. Catches stolen-token persistence mechanisms.                              |
+| [`src/users/`](src/users/README.md) — fetch_logins.py                        | Every login (auth method) for every user. Catches backdoor manual-password logins added to legitimate accounts.                       |
+
+### Shared helpers
+
+All scripts use [`src/common/`](src/common/) for HTTP retry, pagination, config loading, atomic file writes, and the global rate-limit cooldown gate. Adding a new example means writing only the endpoint-specific bits — boilerplate stays in one place.
+
+> ℹ️ The two earliest examples (`fetch_conversations.py` and `fetch_discussions.py`) still carry their own copy of the helpers — they were written before `src/common/` existed and haven't been migrated yet. They work fine; migrating them is opportunistic cleanup.
 
 Each example has its **own README** in its subfolder explaining what the script does, when to use it (and when *not* to), and any specific caveats. Start there before running anything.
 
@@ -94,12 +110,27 @@ These are the same patterns you should adopt in your own Canvas tooling. The ful
 ```text
 .
 ├── src/
+│   ├── common/                      # shared HTTP / retry / config / output helpers
+│   │   ├── config.py
+│   │   ├── http.py
+│   │   └── output.py
 │   ├── conversations/
-│   │   ├── fetch_conversations.py   # Inbox/Conversations exporter
-│   │   └── README.md                # example-specific docs (read first!)
-│   └── courses/
-│       ├── fetch_discussions.py     # Discussion topics exporter
-│       └── README.md                # example-specific docs
+│   │   ├── fetch_conversations.py   # Inbox/Conversations exporter (masquerade-based)
+│   │   └── README.md
+│   ├── courses/
+│   │   ├── fetch_discussions.py     # Discussion topics exporter
+│   │   └── README.md
+│   ├── audit/
+│   │   ├── fetch_authentication_log.py  # forensic login timeline
+│   │   ├── fetch_grade_changes.py       # grade-tamper detection
+│   │   └── README.md
+│   ├── accounts/
+│   │   ├── fetch_admins.py          # admin-rights inventory snapshot
+│   │   ├── fetch_developer_keys.py  # API/OAuth key inventory snapshot
+│   │   └── README.md
+│   └── users/
+│       ├── fetch_logins.py          # per-user auth method inventory
+│       └── README.md
 ├── docs/
 │   └── SECURITY.md                  # defensive-coding & security walkthrough
 ├── output/                          # generated; per-example output lands here
