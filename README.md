@@ -13,8 +13,9 @@ A growing collection of Python examples for the [Canvas LMS REST API](https://de
 | Example                                                                      | What it does                                                                                                                                   |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`src/conversations/`](src/conversations/README.md) — fetch_conversations.py | Retrieves all **Inbox** conversations (the envelope-icon messages) across an institution. **NOT** the per-course Chat tool. JSON + CSV output. |
+| [`src/courses/`](src/courses/README.md) — fetch_discussions.py               | Retrieves all **discussion topics** (and optionally top-level entries) from every course in the institution. No masquerade required.           |
 
-> More examples will be added over time. When example #2 lands, the shared HTTP / pagination / retry / config helpers (currently inside `src/conversations/fetch_conversations.py`) will be extracted into a `src/common/` package so each example can stay small and focused.
+> The two examples currently duplicate their HTTP / pagination / retry / config helpers. When example #3 lands, the shared code will be extracted into a `src/common/` package so each example can stay small and focused.
 
 Each example has its **own README** in its subfolder explaining what the script does, when to use it (and when *not* to), and any specific caveats. Start there before running anything.
 
@@ -95,9 +96,12 @@ These are the same patterns you should adopt in your own Canvas tooling. The ful
 ```text
 .
 ├── src/
-│   └── conversations/
-│       ├── fetch_conversations.py   # the script
-│       └── README.md                # example-specific docs (read first!)
+│   ├── conversations/
+│   │   ├── fetch_conversations.py   # Inbox/Conversations exporter
+│   │   └── README.md                # example-specific docs (read first!)
+│   └── courses/
+│       ├── fetch_discussions.py     # Discussion topics exporter
+│       └── README.md                # example-specific docs
 ├── docs/
 │   └── SECURITY.md                  # defensive-coding & security walkthrough
 ├── output/                          # generated; per-example output lands here
