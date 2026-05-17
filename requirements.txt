@@ -1,0 +1,5 @@
+# HTTP client used for all Canvas API calls.
+requests>=2.31,<3
+
+# Loads .env.prod into os.environ at startup.
+python-dotenv>=1.0,<2
