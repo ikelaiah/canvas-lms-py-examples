@@ -3,8 +3,6 @@
 A growing collection of Python examples for the [Canvas LMS REST API](https://developerdocs.instructure.com/services/canvas), focused on real-world institution-wide data extraction with proper pagination, rate-limit handling, and CSV/JSON output.
 
 > 🔐 **Learning the defensive coding patterns?** See [docs/SECURITY.md](docs/SECURITY.md) for a walkthrough of the security and reliability features that apply across every example here — token handling, log hygiene, bounded retries, atomic writes, thread safety, and more.
->
-> 📓 **Why does this repo exist?** See [docs/USER_STORY.md](docs/USER_STORY.md) for the original user story, investigation log, and decisions that led to the Conversations example being built.
 
 ---
 
@@ -109,6 +107,7 @@ These are the same patterns you should adopt in your own Canvas tooling. The ful
 ├── .env.prod.example                # config template
 ├── requirements.txt                 # Python dependencies
 ├── .gitignore
+├── LICENSE                          # MIT
 └── README.md                        # this file
 ```
 
@@ -116,7 +115,11 @@ Scripts resolve `.env.prod` and the default `output/` folder relative to the pro
 
 ---
 
-## License & contributions
+## License
+
+This repo is released under the [MIT License](LICENSE) — use it freely in your own work, commercial or otherwise. Attribution is appreciated but not required.
+
+## Contributing
 
 This repo is intended as a learning resource. Issues and pull requests are welcome — especially for new examples that demonstrate other Canvas API endpoints with the same defensive-coding patterns.
 
